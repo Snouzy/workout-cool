@@ -17,18 +17,22 @@ export const syncFavoriteExercisesAction = authenticatedActionClient
 
     try {
       await prisma.$transaction(async (tx) => {
-        // Delete all current favorites
+        // Delete only removed favorites so existing rows keep their original updatedAt timestamps
         await tx.userFavoriteExercise.deleteMany({
-          where: { userId: user.id },
+          where: {
+            userId: user.id,
+            exerciseId: { notIn: exerciseIds },
+          },
         });
 
-        // Create new favorites
+        // Insert only newly added favorites
         if (exerciseIds.length > 0) {
           await tx.userFavoriteExercise.createMany({
             data: exerciseIds.map((exerciseId) => ({
               userId: user.id,
               exerciseId,
             })),
+            skipDuplicates: true,
           });
         }
       });

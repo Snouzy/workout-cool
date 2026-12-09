@@ -30,10 +30,17 @@ export function WorkoutSessionTimer() {
     return null;
   }
 
+  // Docked as a slim bar on top of the bottom navigation (same width as the app column), so it
+  // never floats over the sets or the action buttons.
   return (
-    <div className={cn("fixed bottom-20 left-1/2 -translate-x-1/2 z-floating", !isOnSessionScreen && "hidden")}>
-      <div className="bg-white dark:bg-slate-900 rounded-full py-1.5 pl-5 pr-1.5 border border-slate-200 dark:border-slate-700 shadow-lg">
-        <div className="flex items-center justify-between gap-3">
+    <div
+      className={cn(
+        "fixed bottom-16 left-1/2 z-floating w-full max-w-3xl -translate-x-1/2",
+        !isOnSessionScreen && "hidden",
+      )}
+    >
+      <div className="flex h-12 items-center justify-center border-t border-slate-200 bg-white/95 backdrop-blur-xl dark:border-slate-700/50 dark:bg-[#232324]/95">
+        <div className="flex items-center gap-4">
           {/* Timer display */}
           <div className="flex items-center gap-3">
             <div className="text-lg font-mono font-bold tabular-nums text-slate-900 dark:text-white tracking-wider">
@@ -45,7 +52,7 @@ export function WorkoutSessionTimer() {
           <div className="flex items-center gap-2">
             <Button
               className={cn(
-                "w-10 h-10 rounded-full p-0 text-white shadow-md",
+                "w-9 h-9 rounded-full p-0 text-white shadow-sm",
                 isTimerRunning ? "bg-amber-500 hover:bg-amber-600" : "bg-emerald-500 hover:bg-emerald-600",
               )}
               onClick={toggleTimer}
@@ -54,7 +61,7 @@ export function WorkoutSessionTimer() {
             </Button>
 
             <Button
-              className="w-10 h-10 rounded-full p-0 border-slate-200 text-slate-400 hover:bg-slate-200 dark:border-slate-600 hover:dark:bg-slate-700 shadow-md"
+              className="w-9 h-9 rounded-full p-0 border-slate-200 text-slate-400 hover:bg-slate-200 dark:border-slate-600 hover:dark:bg-slate-700 shadow-sm"
               onClick={handleReset}
               variant="outline"
             >

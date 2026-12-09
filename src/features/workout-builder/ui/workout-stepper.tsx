@@ -363,8 +363,10 @@ export function WorkoutStepper() {
 
       <StepperHeader currentStep={currentStep} onStepClick={handleStepClick} steps={steps} />
 
-      {/* flex-1: on a short step, the navigation buttons rest at the bottom of the card */}
-      <div className="flex-1 px-2 sm:px-6">{renderStepContent()}</div>
+      {/* flex-1: on a short step, the navigation buttons rest at the bottom of the card and the
+          step content is centered in the space left. The exercise list (step 3) fills the area
+          itself and stays aligned to the top, so it does not move when exercises are added. */}
+      <div className="flex flex-1 flex-col justify-center px-2 sm:px-6">{renderStepContent()}</div>
 
       <WorkoutBuilderFooter
         bottomBanner={renderBottomBanner()}

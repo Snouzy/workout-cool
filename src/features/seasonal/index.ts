@@ -1,2 +1,2 @@
 export { SeasonalLayer } from "./ui/seasonal-layer";
-export { SantaHat } from "./ui/santa-hat";
+export { useWinterSeason } from "./model/use-winter-season";

@@ -30,7 +30,7 @@ export function ConversionFlowNotification() {
   if (!showNotification || !planId) return null;
 
   return (
-    <div className="fixed top-4 right-4 z-50 max-w-sm">
+    <div className="fixed top-4 right-4 z-modal max-w-sm">
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-green-200 dark:border-green-800 p-4">
         <div className="flex items-start gap-3">
           <h3 className="font-medium text-gray-900 dark:text-white text-sm">{t("commons.loading")}</h3>

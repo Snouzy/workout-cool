@@ -4,10 +4,12 @@ import Image from "next/image";
 import { LogIn, UserPlus, LogOut, User, Crown, Sparkles } from "lucide-react";
 import { useI18n } from "locales/client";
 import Logo from "@public/logo.png";
+import ChristmasLogo from "@public/images/seasonal/logo-christmas.png";
 
 import { LanguageSelector } from "@/widgets/language-selector/language-selector";
 import { usePremiumStatus } from "@/shared/lib/premium/use-premium";
 import { ThemeToggle } from "@/features/theme/ThemeToggle";
+import { useWinterSeason } from "@/features/seasonal";
 import { ReleaseNotesDialog } from "@/features/release-notes";
 import WorkoutStreakHeader from "@/features/layout/workout-streak-header";
 import { useLogout } from "@/features/auth/model/useLogout";
@@ -21,6 +23,7 @@ export const Header = () => {
   const logout = useLogout();
   const t = useI18n();
   const { data: premiumStatus } = usePremiumStatus();
+  const isWinter = useWinterSeason();
 
   // Get user initials for avatar
   const userAvatar = session.data?.user?.email?.substring(0, 2).toUpperCase() || "";
@@ -41,7 +44,7 @@ export const Header = () => {
 
   return (
     <>
-      <div className="navbar bg-base-100 dark:bg-black dark:text-gray-200 px-2 sm:px-4 rounded-tl-lg rounded-tr-lg">
+      <div className="navbar bg-base-100 dark:bg-black dark:text-gray-200 px-2 sm:px-4 sm:rounded-t-lg">
         {/* Logo and Title */}
         <div className="navbar-start flex items-center gap-2">
           <Link
@@ -54,7 +57,7 @@ export const Header = () => {
                 className="h-10 w-10 sm:h-8 sm:w-8 transition-transform duration-200 group-hover:rotate-[20deg] group-hover:scale-110"
                 height={32}
                 priority
-                src={Logo}
+                src={isWinter ? ChristmasLogo : Logo}
                 width={32}
               />
               <div className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-emerald-400 opacity-0 transition-opacity duration-200 group-hover:opacity-100"></div>

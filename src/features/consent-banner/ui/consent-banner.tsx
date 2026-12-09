@@ -23,7 +23,7 @@ export function ConsentBanner() {
   return (
     <div
       className={cn(
-        "bg-background fixed bottom-2 left-2 z-50 flex w-[calc(100vw-16px)] max-w-[420px] flex-col space-y-4 rounded-lg border border-primary p-4 transition-all md:bottom-4 md:left-4",
+        "bg-background fixed bottom-2 left-2 z-modal flex w-[calc(100vw-16px)] max-w-[420px] flex-col space-y-4 rounded-lg border border-primary p-4 transition-all md:bottom-4 md:left-4",
         isOpen && "animate-in slide-in-from-bottom-full sm:slide-in-from-bottom-full",
       )}
     >

@@ -6,6 +6,7 @@ import { Crown, Dumbbell, Loader2, Tv, Zap } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { useIsPremium } from "@/shared/lib/premium/use-premium";
+import { env } from "@/env";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 declare global {
@@ -30,7 +31,8 @@ export function RewardedAdGate({ onRewardGranted, children }: RewardedAdGateProp
   const [loading, setLoading] = useState(false);
 
   const handleClick = useCallback(() => {
-    if (isPremium) {
+    // No ad to watch when ads are switched off (NEXT_PUBLIC_SHOW_ADS): start right away.
+    if (isPremium || !env.NEXT_PUBLIC_SHOW_ADS) {
       onRewardGranted();
       return;
     }

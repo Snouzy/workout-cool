@@ -31,6 +31,9 @@ export const env = createEnv({
     // RevenueCat configuration
     REVENUECAT_SECRET_KEY: z.string().optional(),
     REVENUECAT_WEBHOOK_SECRET: z.string().optional(),
+
+    // App Store Connect campaign provider token (App Analytics → Campaigns), used by /download
+    APP_STORE_PROVIDER_TOKEN: z.string().optional(),
   },
   /**
    * If you add `client` environment variables, you need to add them to
@@ -53,6 +56,8 @@ export const env = createEnv({
     NEXT_PUBLIC_STRIPE_PRICE_MONTHLY_CN: z.string().optional(),
     NEXT_PUBLIC_STRIPE_PRICE_YEARLY_CN: z.string().optional(),
     NEXT_PUBLIC_SHOW_ADS: booleanString.optional(),
+    // Seasonal decorations (Christmas snow + hat). On by default in season; "false" turns them off.
+    NEXT_PUBLIC_SEASONAL_THEME: booleanString.optional(),
     NEXT_PUBLIC_AD_CLIENT: z.string().optional(),
     NEXT_PUBLIC_VERTICAL_LEFT_BANNER_AD_SLOT: z.string().optional(),
     NEXT_PUBLIC_VERTICAL_RIGHT_BANNER_AD_SLOT: z.string().optional(),
@@ -142,6 +147,7 @@ export const env = createEnv({
     NEXT_PUBLIC_STRIPE_PRICE_MONTHLY_CN: process.env.NEXT_PUBLIC_STRIPE_PRICE_MONTHLY_CN,
     NEXT_PUBLIC_STRIPE_PRICE_YEARLY_CN: process.env.NEXT_PUBLIC_STRIPE_PRICE_YEARLY_CN,
     NEXT_PUBLIC_SHOW_ADS: process.env.NEXT_PUBLIC_SHOW_ADS,
+    NEXT_PUBLIC_SEASONAL_THEME: process.env.NEXT_PUBLIC_SEASONAL_THEME,
     NEXT_PUBLIC_AD_CLIENT: process.env.NEXT_PUBLIC_AD_CLIENT,
     NEXT_PUBLIC_VERTICAL_LEFT_BANNER_AD_SLOT: process.env.NEXT_PUBLIC_VERTICAL_LEFT_BANNER_AD_SLOT,
     NEXT_PUBLIC_VERTICAL_RIGHT_BANNER_AD_SLOT: process.env.NEXT_PUBLIC_VERTICAL_RIGHT_BANNER_AD_SLOT,
@@ -165,7 +171,7 @@ export const env = createEnv({
     NEXT_PUBLIC_IN_ARTICLE_BMI_1_AD_SLOT: process.env.NEXT_PUBLIC_IN_ARTICLE_BMI_1_AD_SLOT,
     NEXT_PUBLIC_IN_ARTICLE_BMI_2_AD_SLOT: process.env.NEXT_PUBLIC_IN_ARTICLE_BMI_2_AD_SLOT,
     NEXT_PUBLIC_TOP_BMI_BANNER_AD_SLOT: process.env.NEXT_PUBLIC_TOP_BMI_BANNER_AD_SLOT,
-    NEXT_PUBLIC_BOTTOM_BMI_BANNER_AD_SLOT: process.env.NEXT_PUBLIC_TOP_BMI_BANNER_AD_SLOT,
+    NEXT_PUBLIC_BOTTOM_BMI_BANNER_AD_SLOT: process.env.NEXT_PUBLIC_BOTTOM_BMI_BANNER_AD_SLOT,
     NEXT_PUBLIC_TOP_HEART_ZONES_BANNER_AD_SLOT: process.env.NEXT_PUBLIC_TOP_HEART_ZONES_BANNER_AD_SLOT,
     NEXT_PUBLIC_BOTTOM_HEART_ZONES_BANNER_AD_SLOT: process.env.NEXT_PUBLIC_BOTTOM_HEART_ZONES_BANNER_AD_SLOT,
     NEXT_PUBLIC_TOP_PEPTIDE_BANNER_AD_SLOT: process.env.NEXT_PUBLIC_TOP_PEPTIDE_BANNER_AD_SLOT,

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 
 import { VolumeResponse, StatisticsErrorResponse } from "@/shared/types/statistics.types";
+import { convertWeight } from "@/shared/lib/weight-conversion";
 import { prisma } from "@/shared/lib/prisma";
 import { PremiumService } from "@/shared/lib/premium/premium.service";
 import { STATISTICS_TIMEFRAMES, DEFAULT_TIMEFRAME, TIMEFRAME_DAYS } from "@/shared/constants/statistics";
@@ -141,13 +142,23 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
         if (weightIndex !== -1 && repsIndex !== -1 && set.valuesInt && set.valuesInt[weightIndex] && set.valuesInt[repsIndex]) {
           // Weight-based exercise: reps × weight
-          volume = set.valuesInt[repsIndex] * set.valuesInt[weightIndex];
+          // Normalize weight to kg so mixed kg/lbs sessions aggregate
+          // on a single unit (users can switch units per set).
+          const rawWeightVol = set.valuesInt[weightIndex];
+          const unitVol = set.units?.[weightIndex] === "lbs" ? "lbs" : "kg";
+          const weightKg = convertWeight(rawWeightVol, unitVol, "kg");
+          volume = set.valuesInt[repsIndex] * weightKg;
         } else if (repsIndex !== -1 && set.valuesInt && set.valuesInt[repsIndex]) {
           // Bodyweight exercise: count reps as volume
           volume = set.valuesInt[repsIndex];
-        } else if (timeIndex !== -1 && set.valuesSec && set.valuesSec[0]) {
-          // Time-based exercise: use seconds as volume
-          volume = set.valuesSec[0];
+        } else if (timeIndex !== -1 && (set.valuesInt || set.valuesSec)) {
+          // Time-based exercise: total duration in seconds. TIME stores minutes
+          // in valuesInt[timeIndex] and seconds in valuesSec[timeIndex]; the old
+          // valuesSec[0] guard both dropped the minutes and misread the index
+          // (and a 0-seconds value like a 3:00 plank was falsy and skipped).
+          const minutes = set.valuesInt?.[timeIndex] ?? 0;
+          const seconds = set.valuesSec?.[timeIndex] ?? 0;
+          volume = minutes * 60 + seconds;
         }
 
         if (volume > 0) {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
-import { getWorkoutSessionsAction } from "@/features/workout-session/actions/get-workout-sessions.action";
+import { getWorkoutSessionsForUser } from "@/features/workout-session/lib/workout-session-persistence";
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,10 +13,10 @@ export async function GET(request: NextRequest) {
     }
 
     // Fetch workout sessions
-    const result = await getWorkoutSessionsAction({ userId: session.user.id });
+    const result = await getWorkoutSessionsForUser(session.user.id);
 
     // Transform to match the expected response format
-    const formattedSessions = result?.data?.sessions?.map((session) => ({
+    const formattedSessions = result.sessions.map((session) => ({
       id: session.id,
       userId: session.userId,
       startedAt: session.startedAt.toISOString(),

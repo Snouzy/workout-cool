@@ -11,7 +11,7 @@ export default async function TermsPage({ params }: PageProps) {
   const content = await getLocalizedMdx("terms", locale);
 
   return (
-    <div className="bg-muted/50 py-12">
+    <div className="bg-muted/50 flex-1 py-8 sm:py-12">
       <div className="container mx-auto max-w-4xl px-4">
         <header className="mb-10 text-center">
           <Typography className="mb-2 text-3xl md:text-4xl" variant="h1">

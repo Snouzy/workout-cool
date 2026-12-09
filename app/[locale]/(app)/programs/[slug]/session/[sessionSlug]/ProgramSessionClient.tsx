@@ -198,7 +198,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated, 
       sessionSlug={sessionSlug}
       sessionTitle={programSessionTitle}
     >
-      <div className="flex flex-col h-screen">
+      <div className="flex flex-1 flex-col">
         {/* Header */}
         <div className="bg-gradient-to-r from-[#4F8EF7] to-[#25CB78] text-white p-4">
           <div className="flex items-center gap-4 mb-2">

@@ -152,7 +152,7 @@ export const StatisticsPreviewOverlay: React.FC<StatisticsPreviewOverlayProps> =
     <motion.div
       animate={{ opacity: 1 }}
       className={cn(
-        "absolute inset-0 z-50 bg-gradient-to-br from-purple-900/90 via-blue-900/90 to-purple-900/90 backdrop-blur-sm rounded-lg",
+        "absolute inset-0 z-content-overlay bg-gradient-to-br from-purple-900/90 via-blue-900/90 to-purple-900/90 backdrop-blur-sm rounded-lg",
         "flex flex-col items-center justify-center p-8",
         className,
       )}

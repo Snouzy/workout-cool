@@ -56,6 +56,8 @@ export const env = createEnv({
     NEXT_PUBLIC_STRIPE_PRICE_MONTHLY_CN: z.string().optional(),
     NEXT_PUBLIC_STRIPE_PRICE_YEARLY_CN: z.string().optional(),
     NEXT_PUBLIC_SHOW_ADS: booleanString.optional(),
+    // Seasonal decorations (Christmas snow + hat). On by default in season; "false" turns them off.
+    NEXT_PUBLIC_SEASONAL_THEME: booleanString.optional(),
     NEXT_PUBLIC_AD_CLIENT: z.string().optional(),
     NEXT_PUBLIC_VERTICAL_LEFT_BANNER_AD_SLOT: z.string().optional(),
     NEXT_PUBLIC_VERTICAL_RIGHT_BANNER_AD_SLOT: z.string().optional(),
@@ -145,6 +147,7 @@ export const env = createEnv({
     NEXT_PUBLIC_STRIPE_PRICE_MONTHLY_CN: process.env.NEXT_PUBLIC_STRIPE_PRICE_MONTHLY_CN,
     NEXT_PUBLIC_STRIPE_PRICE_YEARLY_CN: process.env.NEXT_PUBLIC_STRIPE_PRICE_YEARLY_CN,
     NEXT_PUBLIC_SHOW_ADS: process.env.NEXT_PUBLIC_SHOW_ADS,
+    NEXT_PUBLIC_SEASONAL_THEME: process.env.NEXT_PUBLIC_SEASONAL_THEME,
     NEXT_PUBLIC_AD_CLIENT: process.env.NEXT_PUBLIC_AD_CLIENT,
     NEXT_PUBLIC_VERTICAL_LEFT_BANNER_AD_SLOT: process.env.NEXT_PUBLIC_VERTICAL_LEFT_BANNER_AD_SLOT,
     NEXT_PUBLIC_VERTICAL_RIGHT_BANNER_AD_SLOT: process.env.NEXT_PUBLIC_VERTICAL_RIGHT_BANNER_AD_SLOT,

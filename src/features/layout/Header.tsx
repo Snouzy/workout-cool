@@ -8,6 +8,7 @@ import Logo from "@public/logo.png";
 import { LanguageSelector } from "@/widgets/language-selector/language-selector";
 import { usePremiumStatus } from "@/shared/lib/premium/use-premium";
 import { ThemeToggle } from "@/features/theme/ThemeToggle";
+import { SantaHat } from "@/features/seasonal";
 import { ReleaseNotesDialog } from "@/features/release-notes";
 import WorkoutStreakHeader from "@/features/layout/workout-streak-header";
 import { useLogout } from "@/features/auth/model/useLogout";
@@ -57,6 +58,7 @@ export const Header = () => {
                 src={Logo}
                 width={32}
               />
+              <SantaHat />
               <div className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-emerald-400 opacity-0 transition-opacity duration-200 group-hover:opacity-100"></div>
             </div>
             <div className="flex-col hidden sm:flex">

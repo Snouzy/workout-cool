@@ -470,3 +470,28 @@
 .delay-700 {
   animation-delay: 700ms;
 }
+
+/* Seasonal snowfall (src/features/seasonal). transform/opacity only, compositor-friendly. */
+.wc-flake {
+  position: absolute;
+  top: -24px;
+  color: #fff;
+  text-shadow: 0 0 2px rgb(100 116 139 / 0.6);
+  line-height: 1;
+  will-change: transform;
+  animation-name: wc-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes wc-snowfall {
+  to {
+    transform: translate3d(var(--wc-drift, 0), calc(100vh + 48px), 0) rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-snow {
+    display: none;
+  }
+}

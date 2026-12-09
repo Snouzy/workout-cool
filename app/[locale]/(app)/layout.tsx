@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { SeasonalLayer } from "@/features/seasonal";
 import { Header } from "@/features/layout/Header";
 import { Footer } from "@/features/layout/Footer";
 import { BottomNavigation } from "@/features/layout/BottomNavigation";
@@ -17,6 +18,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       <div className="flex-1 flex flex-col pb-16">{children}</div>
       <BottomNavigation />
       <Footer />
+      <SeasonalLayer />
     </div>
   );
 }

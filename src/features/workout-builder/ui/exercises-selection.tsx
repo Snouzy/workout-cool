@@ -133,7 +133,7 @@ export const ExercisesSelection = ({
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
+      <div className="flex flex-1 flex-col items-center justify-center py-10">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
           <p className="mt-4 text-slate-600 dark:text-slate-400">{t("workout_builder.loading.exercises")}</p>
@@ -143,9 +143,9 @@ export const ExercisesSelection = ({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-1 flex-col">
       {flatExercises.length > 0 ? (
-        <div className="max-w-4xl mx-auto">
+        <div className="w-full max-w-4xl mx-auto">
           {/* Liste des exercices drag and drop */}
           <DndContext
             collisionDetection={closestCenter}
@@ -191,12 +191,12 @@ export const ExercisesSelection = ({
           </div>
         </div>
       ) : error ? (
-        <div className="text-center py-20">
+        <div className="flex flex-1 items-center justify-center px-4 py-10 text-center">
           <p className="text-red-600 dark:text-red-400">{t("workout_builder.error.loading_exercises")}</p>
         </div>
       ) : (
-        <div className="text-center py-20">
-          <p className="text-slate-600 dark:text-slate-400">{t("workout_builder.no_exercises_found")}</p>
+        <div className="flex flex-1 items-center justify-center px-4 py-10 text-center">
+          <p className="max-w-md text-balance text-slate-600 dark:text-slate-400">{t("workout_builder.no_exercises_found")}</p>
         </div>
       )}
 

@@ -39,7 +39,15 @@ const MuscleIllustration = ({
   };
 
   return (
-    <svg className="h-auto w-full" id="muscle-illustration" viewBox="0 0 535 462" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      // From md up, the figure is capped to the height left once the header, the stepper, the
+      // sticky buttons, the footer and the bottom nav are counted (28.5rem), so the whole step
+      // fits the viewport without scrolling. Never under 18rem, so muscles stay easy to click.
+      className="h-auto w-full md:max-h-[max(18rem,calc(100dvh-28.5rem))]"
+      id="muscle-illustration"
+      viewBox="0 0 535 462"
+      xmlns="http://www.w3.org/2000/svg"
+    >
       <path
         d="M 440.43,458.85
            C 437.78,458.84 435.54,458.42 433.79,457.57
@@ -1205,8 +1213,8 @@ export function MuscleSelection({ onToggleMuscle, selectedMuscles }: MuscleSelec
   const t = useI18n();
 
   return (
-    <div className="space-y-6">
-      <div className="text-center mb-6">
+    <div className="space-y-3">
+      <div className="text-center">
         <p className="text-slate-600 dark:text-slate-300 text-sm italic">{t("workout_builder.selection.muscle_selection_description")}</p>
       </div>
 

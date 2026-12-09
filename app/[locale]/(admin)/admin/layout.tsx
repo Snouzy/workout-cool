@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
   }
 
   return (
-    <div className="flex bg-gray-50 dark:bg-gray-900">
+    <div className="flex min-h-dvh bg-gray-50 dark:bg-gray-900">
       {/* Sidebar */}
       <AdminSidebar />
 

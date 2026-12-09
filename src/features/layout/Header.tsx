@@ -44,7 +44,7 @@ export const Header = () => {
 
   return (
     <>
-      <div className="navbar bg-base-100 dark:bg-black dark:text-gray-200 px-2 sm:px-4 rounded-tl-lg rounded-tr-lg">
+      <div className="navbar bg-base-100 dark:bg-black dark:text-gray-200 px-2 sm:px-4 sm:rounded-t-lg">
         {/* Logo and Title */}
         <div className="navbar-start flex items-center gap-2">
           <Link

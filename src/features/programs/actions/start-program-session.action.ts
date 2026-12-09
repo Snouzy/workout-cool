@@ -76,7 +76,8 @@ export async function startProgramSession(enrollmentId: string, sessionId: strin
     },
   });
 
-  if (!programSession) {
+  // Same check as the mobile route: a session from another program must not move this enrollment's pointer.
+  if (!programSession || programSession.week.programId !== enrollment.program.id) {
     throw new Error("Session not found");
   }
 

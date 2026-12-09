@@ -31,10 +31,14 @@ export function useSyncFavoriteExercises() {
   );
 
   useEffect(() => {
-    if (!isSessionLoading && session?.user) {
+    if (isSessionLoading) return;
+
+    if (session?.user?.id) {
       void syncFavoriteExercises();
+    } else {
+      void favoriteExercisesSyncCoordinator.sync(undefined);
     }
-  }, [session?.user, isSessionLoading, syncFavoriteExercises]);
+  }, [session?.user?.id, isSessionLoading, syncFavoriteExercises]);
 
   return {
     syncState,

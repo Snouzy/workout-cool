@@ -279,4 +279,293 @@ describe("favoriteExercisesSyncCoordinator", () => {
       expect.objectContaining({ exerciseId: "ex-1", status: "synced" }),
     ]);
   });
+
+  it("resynchronizes for the new user when account switches during an active sync", async () => {
+    let currentSessionUser = "user-a";
+    const firstRead = createDeferred<{ data: { favorites: ServerFavoriteExercise[] } }>();
+
+    const getFavorites = vi.fn(async () => {
+      if (currentSessionUser === "user-a") {
+        return firstRead.promise;
+      }
+      return { data: { favorites: [{ exerciseId: "ex-b", updatedAt: "2026-12-05T10:00:00.000Z" }] } };
+    });
+    const syncFavorites = vi.fn(async () => ({ data: { success: true } }));
+
+    const coordinator = createFavoriteExercisesSyncCoordinator({
+      getFavorites,
+      syncFavorites,
+      localStore: favoriteExercisesLocal,
+    });
+
+    const userASync = coordinator.sync("user-a");
+    expect(getFavorites).toHaveBeenCalledTimes(1);
+
+    // Switch account while User A sync is still in flight (without force)
+    currentSessionUser = "user-b";
+    const userBSync = coordinator.sync("user-b");
+    expect(getFavorites).toHaveBeenCalledTimes(1);
+
+    firstRead.resolve({ data: { favorites: [{ exerciseId: "ex-a", updatedAt: "2026-12-05T09:00:00.000Z" }] } });
+    await Promise.all([userASync, userBSync]);
+
+    expect(getFavorites).toHaveBeenCalledTimes(2);
+    expect(syncFavorites).not.toHaveBeenCalled();
+    expect(favoriteExercisesLocal.getAll()).toEqual([
+      expect.objectContaining({ exerciseId: "ex-b", status: "synced" }),
+    ]);
+    expect(coordinator.getState()).toEqual({ isSyncing: false, error: null });
+  });
+
+  it("isolates stale account data and ignores stale errors after switching accounts", async () => {
+    let currentSessionUser = "user-a";
+    const firstRead = createDeferred<{ data: { favorites: ServerFavoriteExercise[] } }>();
+
+    const userBFavorites: ServerFavoriteExercise[] = [{ exerciseId: "ex-b", updatedAt: "2026-12-05T10:00:00.000Z" }];
+    const getFavorites = vi.fn(
+      async (): Promise<{ data?: { favorites?: ServerFavoriteExercise[] }; serverError?: string }> => {
+        if (getFavorites.mock.calls.length === 1) {
+          return firstRead.promise;
+        }
+        return { data: { favorites: userBFavorites } };
+      },
+    );
+    const syncFavorites = vi.fn(async () => ({ data: { success: true } }));
+
+    const coordinator = createFavoriteExercisesSyncCoordinator({
+      getFavorites,
+      syncFavorites,
+      localStore: favoriteExercisesLocal,
+    });
+
+    const userASync = coordinator.sync("user-a");
+
+    // Simulate logout -> login as User B with User B's local favorite already saved
+    currentSessionUser = "user-b";
+    favoriteExercisesLocal.saveAll([{ exerciseId: "ex-b", status: "synced", updatedAt: "2026-12-05T10:00:00.000Z" }]);
+    const userBSync = coordinator.sync(currentSessionUser);
+
+    // Resolve stale User A response; must not overwrite User B's local state
+    firstRead.resolve({ data: { favorites: [{ exerciseId: "ex-a-stale", updatedAt: "2026-12-05T09:00:00.000Z" }] } });
+    await Promise.all([userASync, userBSync]);
+
+    expect(syncFavorites).not.toHaveBeenCalled();
+    expect(favoriteExercisesLocal.getAll()).toEqual([
+      expect.objectContaining({ exerciseId: "ex-b", status: "synced" }),
+    ]);
+
+    // Also verify stale error from previous user after account switch does not block new user's sync
+    const failingRead = createDeferred<{ data?: { favorites: ServerFavoriteExercise[] }; serverError?: string }>();
+    getFavorites.mockImplementationOnce(() => failingRead.promise);
+    const secondASync = coordinator.sync("user-a");
+    const secondBSync = coordinator.sync("user-b");
+    failingRead.resolve({ serverError: "Session expired for user-a" });
+    await Promise.all([secondASync, secondBSync]);
+
+    expect(coordinator.getState()).toEqual({ isSyncing: false, error: null });
+    expect(favoriteExercisesLocal.getAll()).toEqual([
+      expect.objectContaining({ exerciseId: "ex-b", status: "synced" }),
+    ]);
+  });
+
+  it("handles logout and multiple rapid account changes during sync without parallel passes", async () => {
+    const firstRead = createDeferred<{ data: { favorites: ServerFavoriteExercise[] } }>();
+    let requestedCount = 0;
+
+    const getFavorites = vi.fn(async () => {
+      requestedCount += 1;
+      if (requestedCount === 1) {
+        return firstRead.promise;
+      }
+      return { data: { favorites: [{ exerciseId: "ex-c", updatedAt: "2026-12-05T10:00:00.000Z" }] } };
+    });
+    const syncFavorites = vi.fn(async () => ({ data: { success: true } }));
+
+    const coordinator = createFavoriteExercisesSyncCoordinator({
+      getFavorites,
+      syncFavorites,
+      localStore: favoriteExercisesLocal,
+    });
+
+    const pA = coordinator.sync("user-a");
+    const pLogout = coordinator.sync(undefined);
+    const pB = coordinator.sync("user-b");
+    const pC = coordinator.sync("user-c");
+
+    expect(getFavorites).toHaveBeenCalledTimes(1);
+
+    firstRead.resolve({ data: { favorites: [{ exerciseId: "ex-a", updatedAt: "2026-12-05T09:00:00.000Z" }] } });
+    await Promise.all([pA, pLogout, pB, pC]);
+
+    // Runs follow-up once for user-c only, skipping superseded user-b
+    expect(getFavorites).toHaveBeenCalledTimes(2);
+    expect(favoriteExercisesLocal.getAll()).toEqual([
+      expect.objectContaining({ exerciseId: "ex-c", status: "synced" }),
+    ]);
+  });
+
+  it("persists forced deletion intent across failed follow-up and page reload even when server timestamp is newer", async () => {
+    let serverRows: ServerFavoriteExercise[] = [{ exerciseId: "ex-1", updatedAt: "2026-12-05T09:00:00.000Z" }];
+    favoriteExercisesLocal.saveAll([
+      { exerciseId: "ex-1", status: "synced", updatedAt: "2026-12-05T09:00:00.000Z" },
+      { exerciseId: "ex-2", status: "local", updatedAt: "2026-12-05T09:59:00.000Z" },
+    ]);
+
+    const firstWrite = createDeferred<{ data: { success: boolean } }>();
+    let writeCount = 0;
+
+    const getFavorites = vi.fn(async () => ({ data: { favorites: serverRows } }));
+    const syncFavorites = vi.fn(async ({ exerciseIds }: { exerciseIds: string[] }) => {
+      writeCount += 1;
+      if (writeCount === 1) {
+        return firstWrite.promise;
+      }
+      if (writeCount === 2) {
+        // Follow-up sync fails after user already clicked remove during write #1
+        return { serverError: "Temporary network failure" };
+      }
+      serverRows = exerciseIds.map((id) => ({ exerciseId: id, updatedAt: new Date().toISOString() }));
+      return { data: { success: true } };
+    });
+
+    const coordinatorBeforeReload = createFavoriteExercisesSyncCoordinator({
+      getFavorites,
+      syncFavorites,
+      localStore: favoriteExercisesLocal,
+    });
+
+    const initialSync = coordinatorBeforeReload.sync("user-1");
+    await vi.waitFor(() => expect(syncFavorites).toHaveBeenCalledTimes(1));
+
+    // User removes ex-1 at 10:00:00.100Z while Pass 1 write is still in flight
+    vi.advanceTimersByTime(100);
+    favoriteExercisesLocal.removeById("ex-1");
+    const deleteSync = coordinatorBeforeReload.sync("user-1", { force: true });
+
+    // Server finishes Pass 1 write later at 10:00:01.000Z (strictly newer updatedAt than user click)
+    vi.advanceTimersByTime(900);
+    const serverWrittenAt = new Date().toISOString();
+    serverRows = [
+      { exerciseId: "ex-1", updatedAt: serverWrittenAt },
+      { exerciseId: "ex-2", updatedAt: serverWrittenAt },
+    ];
+    firstWrite.resolve({ data: { success: true } });
+
+    await Promise.all([initialSync, deleteSync]);
+
+    // Follow-up Pass 2 failed: forced deletion intent must be persisted in localStorage
+    expect(writeCount).toBe(2);
+    expect(coordinatorBeforeReload.getState().error?.message).toBe("Temporary network failure");
+    const persistedJson = globalThis.localStorage.getItem(FAVORITE_EXERICSES_STORAGE_KEY);
+    expect(persistedJson).not.toBeNull();
+    expect(JSON.parse(persistedJson ?? "[]")).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          exerciseId: "ex-1",
+          status: "deleteOnSync",
+          forceDelete: true,
+        }),
+      ]),
+    );
+
+    // Simulate page reload: fresh storage snapshot + fresh coordinator instance (no shared in-memory state)
+    const reloadedStorage = createMemoryStorage();
+    reloadedStorage.setItem(FAVORITE_EXERICSES_STORAGE_KEY, persistedJson ?? "[]");
+    Object.defineProperty(globalThis, "localStorage", {
+      value: reloadedStorage,
+      configurable: true,
+      writable: true,
+    });
+
+    const coordinatorAfterReload = createFavoriteExercisesSyncCoordinator({
+      getFavorites,
+      syncFavorites,
+      localStore: favoriteExercisesLocal,
+    });
+
+    await coordinatorAfterReload.sync("user-1");
+
+    expect(writeCount).toBe(3);
+    expect(coordinatorAfterReload.getState()).toEqual({ isSyncing: false, error: null });
+    expect(serverRows.map((r) => r.exerciseId)).toEqual(["ex-2"]);
+    expect(favoriteExercisesLocal.getAll()).toEqual([
+      expect.objectContaining({ exerciseId: "ex-2", status: "synced" }),
+    ]);
+  });
+
+  it("clears persisted forceDelete marker only after retry confirms server deletion", async () => {
+    let serverRows: ServerFavoriteExercise[] = [{ exerciseId: "ex-1", updatedAt: "2026-12-05T10:05:00.000Z" }];
+    favoriteExercisesLocal.saveAll([
+      {
+        exerciseId: "ex-1",
+        status: "deleteOnSync",
+        updatedAt: "2026-12-05T09:30:00.000Z",
+        forceDelete: true,
+      },
+    ]);
+
+    let shouldFail = true;
+    const syncFavorites = vi.fn(async ({ exerciseIds }: { exerciseIds: string[] }) => {
+      if (shouldFail) {
+        return { serverError: "Database unavailable" };
+      }
+      serverRows = exerciseIds.map((id) => ({ exerciseId: id, updatedAt: new Date().toISOString() }));
+      return { data: { success: true } };
+    });
+
+    const coordinator = createFavoriteExercisesSyncCoordinator({
+      getFavorites: vi.fn(async () => ({ data: { favorites: serverRows } })),
+      syncFavorites,
+      localStore: favoriteExercisesLocal,
+    });
+
+    await coordinator.sync("user-1");
+
+    expect(coordinator.getState().error?.message).toBe("Database unavailable");
+    expect(favoriteExercisesLocal.getAll()).toEqual([
+      expect.objectContaining({ exerciseId: "ex-1", status: "deleteOnSync", forceDelete: true }),
+    ]);
+
+    shouldFail = false;
+    await coordinator.sync("user-1");
+
+    expect(coordinator.getState()).toEqual({ isSyncing: false, error: null });
+    expect(serverRows).toEqual([]);
+    expect(favoriteExercisesLocal.getAll()).toEqual([]);
+  });
+
+  it("clears forceDelete when a previously deleted favorite is re-added locally", async () => {
+    let serverRows: ServerFavoriteExercise[] = [{ exerciseId: "ex-1", updatedAt: "2026-12-05T10:05:00.000Z" }];
+    favoriteExercisesLocal.saveAll([
+      {
+        exerciseId: "ex-1",
+        status: "deleteOnSync",
+        updatedAt: "2026-12-05T09:30:00.000Z",
+        forceDelete: true,
+      },
+    ]);
+
+    favoriteExercisesLocal.add("ex-1");
+    expect(favoriteExercisesLocal.getAll()).toEqual([
+      { exerciseId: "ex-1", status: "local", updatedAt: "2026-12-05T10:00:00.000Z" },
+    ]);
+
+    const syncFavorites = vi.fn(async ({ exerciseIds }: { exerciseIds: string[] }) => {
+      serverRows = exerciseIds.map((id) => ({ exerciseId: id, updatedAt: new Date().toISOString() }));
+      return { data: { success: true } };
+    });
+
+    const coordinator = createFavoriteExercisesSyncCoordinator({
+      getFavorites: vi.fn(async () => ({ data: { favorites: serverRows } })),
+      syncFavorites,
+      localStore: favoriteExercisesLocal,
+    });
+
+    await coordinator.sync("user-1");
+
+    expect(serverRows.map((r) => r.exerciseId)).toEqual(["ex-1"]);
+    expect(favoriteExercisesLocal.getAll()).toEqual([
+      expect.objectContaining({ exerciseId: "ex-1", status: "synced" }),
+    ]);
+  });
 });

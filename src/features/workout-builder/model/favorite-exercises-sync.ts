@@ -29,8 +29,9 @@ export function createFavoriteExercisesSyncCoordinator(deps: FavoriteExercisesSy
   let state: SyncState = { isSyncing: false, error: null };
   let inFlightPromise: Promise<void> | null = null;
   let activeUserId: string | null = null;
+  let inFlightUserId: string | null = null;
+  let userSessionEpoch = 0;
   let resyncRequested = false;
-  let forcedDeleteIds = new Set<string>();
   const listeners = new Set<(nextState: SyncState) => void>();
 
   const setState = (nextState: SyncState) => {
@@ -40,12 +41,14 @@ export function createFavoriteExercisesSyncCoordinator(deps: FavoriteExercisesSy
     }
   };
 
-  const executePass = async (runUserId: string): Promise<boolean> => {
+  const executePass = async (runUserId: string, runSessionEpoch: number): Promise<boolean> => {
+    const isSessionStale = () => activeUserId !== runUserId || userSessionEpoch !== runSessionEpoch;
+
     const res = await deps.getFavorites();
     if (res?.serverError) {
       throw new Error(res.serverError);
     }
-    if (activeUserId !== runUserId) {
+    if (isSessionStale()) {
       return false;
     }
 
@@ -60,7 +63,7 @@ export function createFavoriteExercisesSyncCoordinator(deps: FavoriteExercisesSy
     for (const localItem of localFavorites) {
       if (localItem.status !== "deleteOnSync") continue;
       const serverMatch = serverFavorites.find((s) => s.exerciseId === localItem.exerciseId);
-      if (!serverMatch || localItem.updatedAt > serverMatch.updatedAt || forcedDeleteIds.has(localItem.exerciseId)) {
+      if (!serverMatch || localItem.updatedAt > serverMatch.updatedAt || localItem.forceDelete) {
         mergedIds = mergedIds.filter((id) => id !== localItem.exerciseId);
         honoredDeleteIds.add(localItem.exerciseId);
       }
@@ -96,7 +99,7 @@ export function createFavoriteExercisesSyncCoordinator(deps: FavoriteExercisesSy
       }
     }
 
-    if (activeUserId !== runUserId) {
+    if (isSessionStale()) {
       return false;
     }
 
@@ -107,7 +110,6 @@ export function createFavoriteExercisesSyncCoordinator(deps: FavoriteExercisesSy
     const syncedAt = getNow().toISOString();
     const nextLocal: LocalFavoriteExercise[] = [];
     let needsFollowUpPass = deps.localStore.getVersion() !== passSnapshotVersion;
-    const nextForcedDeletes = new Set<string>();
 
     for (const id of mergedIds) {
       const current = latestById.get(id);
@@ -118,13 +120,18 @@ export function createFavoriteExercisesSyncCoordinator(deps: FavoriteExercisesSy
 
       if (deletedMidWrite) {
         nextLocal.push(
-          current ?? {
-            exerciseId: id,
-            status: "deleteOnSync",
-            updatedAt: syncedAt,
-          },
+          current
+            ? {
+                ...current,
+                forceDelete: true,
+              }
+            : {
+                exerciseId: id,
+                status: "deleteOnSync",
+                updatedAt: syncedAt,
+                forceDelete: true,
+              },
         );
-        nextForcedDeletes.add(id);
         needsFollowUpPass = true;
       } else {
         nextLocal.push({
@@ -142,14 +149,10 @@ export function createFavoriteExercisesSyncCoordinator(deps: FavoriteExercisesSy
         needsFollowUpPass = true;
       } else if (current.status === "deleteOnSync" && !honoredDeleteIds.has(current.exerciseId)) {
         nextLocal.push(current);
-        if (forcedDeleteIds.has(current.exerciseId)) {
-          nextForcedDeletes.add(current.exerciseId);
-        }
         needsFollowUpPass = true;
       }
     }
 
-    forcedDeleteIds = nextForcedDeletes;
     deps.localStore.saveSynced(nextLocal);
 
     return needsFollowUpPass;
@@ -157,13 +160,21 @@ export function createFavoriteExercisesSyncCoordinator(deps: FavoriteExercisesSy
 
   const sync = (userId?: string, options?: { force?: boolean }): Promise<void> => {
     if (!userId) {
+      if (activeUserId !== null) {
+        activeUserId = null;
+        userSessionEpoch += 1;
+      }
       return Promise.resolve();
     }
 
-    activeUserId = userId;
+    const userChanged = activeUserId !== userId;
+    if (userChanged) {
+      activeUserId = userId;
+      userSessionEpoch += 1;
+    }
 
     if (inFlightPromise) {
-      if (options?.force) {
+      if (options?.force || userChanged || (inFlightUserId !== null && inFlightUserId !== userId)) {
         resyncRequested = true;
       }
       return inFlightPromise;
@@ -177,9 +188,27 @@ export function createFavoriteExercisesSyncCoordinator(deps: FavoriteExercisesSy
         while (shouldContinue) {
           resyncRequested = false;
           const runUserId = activeUserId;
+          const runSessionEpoch = userSessionEpoch;
           if (!runUserId) break;
-          const hasPendingChanges = await executePass(runUserId);
-          shouldContinue = hasPendingChanges || resyncRequested;
+
+          inFlightUserId = runUserId;
+          try {
+            const hasPendingChanges = await executePass(runUserId, runSessionEpoch);
+            shouldContinue =
+              hasPendingChanges ||
+              resyncRequested ||
+              (activeUserId !== null && (activeUserId !== runUserId || userSessionEpoch !== runSessionEpoch));
+          } catch (passError) {
+            if (activeUserId !== null && (activeUserId !== runUserId || userSessionEpoch !== runSessionEpoch)) {
+              // Discard failures from a superseded user pass and continue with the latest user
+              shouldContinue = true;
+            } else if (activeUserId === null) {
+              shouldContinue = false;
+              break;
+            } else {
+              throw passError;
+            }
+          }
         }
         setState({ isSyncing: false, error: null });
       } catch (error) {
@@ -187,6 +216,7 @@ export function createFavoriteExercisesSyncCoordinator(deps: FavoriteExercisesSy
         setState({ isSyncing: false, error: error as Error });
       } finally {
         resyncRequested = false;
+        inFlightUserId = null;
         inFlightPromise = null;
       }
     })();

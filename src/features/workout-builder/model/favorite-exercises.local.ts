@@ -4,6 +4,7 @@ export interface LocalFavoriteExercise {
   exerciseId: string;
   status: SyncStatus;
   updatedAt: string; // ISO date string
+  forceDelete?: boolean;
 }
 export const FAVORITE_EXERICSES_STORAGE_KEY = "favoriteExercises";
 
@@ -72,6 +73,7 @@ function removeById(exerciseId: string) {
       // If it was synced, mark as deleteOnSync so we can remove from server later
       existing.status = "deleteOnSync";
       existing.updatedAt = new Date().toISOString();
+      delete existing.forceDelete;
       writeAll(favorites, true);
     }
   }
@@ -90,6 +92,7 @@ function add(exerciseId: string) {
     // Re-add a previously deleted favorite
     existing.status = "local";
     existing.updatedAt = now;
+    delete existing.forceDelete;
     writeAll(favorites, true);
   }
 }

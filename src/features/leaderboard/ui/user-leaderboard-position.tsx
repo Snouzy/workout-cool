@@ -42,7 +42,7 @@ export default function UserLeaderboardPosition() {
   // Show motivational message if user has no workouts
   if (totalWorkouts === 0) {
     return (
-      <div className="absolute bottom-32 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-40">
+      <div className="absolute bottom-32 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-sticky">
         <div className="bg-base-100 dark:bg-[#1A1A1A] border border-base-300 dark:border-gray-700 rounded-2xl shadow-lg px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -69,7 +69,7 @@ export default function UserLeaderboardPosition() {
   }
 
   return (
-    <div className="absolute bottom-32 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-40">
+    <div className="absolute bottom-32 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-sticky">
       <div className="bg-base-100 dark:bg-[#1A1A1A] border border-base-300 dark:border-gray-700 rounded-2xl shadow-lg px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">

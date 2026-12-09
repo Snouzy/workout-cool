@@ -34,10 +34,10 @@ export function InfoModal({ isOpen, onClose, title, content }: InfoModalProps) {
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 animate-fadeIn" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-modal animate-fadeIn" onClick={onClose} />
 
       {/* Modal */}
-      <div className="fixed inset-x-4 top-1/2 -translate-y-1/2 z-50 max-w-md mx-auto animate-fadeIn">
+      <div className="fixed inset-x-4 top-1/2 -translate-y-1/2 z-modal max-w-md mx-auto animate-fadeIn">
         <div className="bg-base-100 dark:bg-base-200 rounded-2xl shadow-2xl border border-base-content/10 p-6">
           <div className="flex items-start justify-between mb-4">
             <h3 className="text-lg font-bold text-base-content dark:text-base-content/90 pr-4">{title}</h3>

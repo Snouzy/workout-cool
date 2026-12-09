@@ -2,11 +2,11 @@ import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 
 import { WeightProgressionResponse, StatisticsErrorResponse } from "@/shared/types/statistics.types";
+import { convertWeight } from "@/shared/lib/weight-conversion";
 import { prisma } from "@/shared/lib/prisma";
 import { PremiumService } from "@/shared/lib/premium/premium.service";
 import { STATISTICS_TIMEFRAMES, DEFAULT_TIMEFRAME, TIMEFRAME_DAYS } from "@/shared/constants/statistics";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
-import { convertWeight } from "@/shared/lib/weight-conversion";
 
 const timeframeSchema = z.enum([
   STATISTICS_TIMEFRAMES.FOUR_WEEKS,
@@ -149,7 +149,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       .sort((a, b) => a.date.getTime() - b.date.getTime())
       .map(({ date, maxWeight }) => ({
         date: date.toISOString(),
-        weight: maxWeight,
+        weight: Math.round(maxWeight * 10) / 10, // lbs → kg conversion gives values like 45.359237
       }));
 
     const response: WeightProgressionResponse = {

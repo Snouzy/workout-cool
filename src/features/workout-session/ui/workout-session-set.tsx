@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Plus, Minus, Trash2 } from "lucide-react";
 import { useI18n } from "locales/client";
 
@@ -32,15 +33,9 @@ export function WorkoutSessionSet({ set, setIndex, onChange, onFinish, onRemove 
   };
 
   // Weights accept decimals (2.5 / 7.5); reps/time stay integers via handleValueIntChange.
-  const handleValueWeightChange = (columnIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleValueWeightChange = (columnIndex: number) => (value: number) => {
     const newValuesInt = Array.isArray(set.valuesInt) ? [...set.valuesInt] : [];
-    const raw = e.target.value;
-    if (raw === "") {
-      newValuesInt[columnIndex] = 0;
-    } else {
-      const parsed = Number.parseFloat(raw);
-      newValuesInt[columnIndex] = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
-    }
+    newValuesInt[columnIndex] = value;
     onChange(setIndex, { valuesInt: newValuesInt });
   };
 
@@ -119,16 +114,10 @@ export function WorkoutSessionSet({ set, setIndex, onChange, onFinish, onRemove 
       case "WEIGHT":
         return (
           <div className="flex gap-1 w-full items-center">
-            <input
-              className="border border-black rounded px-1 py-2 w-1/2 text-base text-center font-bold dark:bg-slate-800"
+            <WeightInput
               disabled={set.completed}
-              inputMode="decimal"
-              min={0}
-              onChange={handleValueWeightChange(columnIndex)}
-              placeholder=""
-              step="0.1"
-              type="number"
-              value={valuesInt[columnIndex] ?? ""}
+              onValueChange={handleValueWeightChange(columnIndex)}
+              value={valuesInt[columnIndex]}
             />
             <select
               className="border border-black rounded px-1 py-2 w-1/2 text-base font-bold bg-white dark:bg-slate-800 dark:text-gray-200 h-10 "
@@ -273,5 +262,40 @@ export function WorkoutSessionSet({ set, setIndex, onChange, onFinish, onRemove 
         )}
       </div>
     </div>
+  );
+}
+
+const DECIMAL_DRAFT = /^\d*([.,]\d*)?$/;
+
+// Text input with a local draft so "62." or "62," survives re-renders (the session timer
+// re-renders every second, and a controlled type="number" input drops a trailing separator).
+function WeightInput({
+  value,
+  disabled,
+  onValueChange,
+}: {
+  value: number | undefined;
+  disabled: boolean;
+  onValueChange: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState(value ? String(value) : "");
+  const draftValue = Number.parseFloat(draft.replace(",", ".")) || 0;
+  const shown = draftValue === (value ?? 0) ? draft : value ? String(value) : "";
+
+  return (
+    <input
+      className="border border-black rounded px-1 py-2 w-1/2 text-base text-center font-bold dark:bg-slate-800"
+      disabled={disabled}
+      inputMode="decimal"
+      onChange={(e) => {
+        const next = e.target.value;
+        if (!DECIMAL_DRAFT.test(next)) return;
+        setDraft(next);
+        onValueChange(Number.parseFloat(next.replace(",", ".")) || 0);
+      }}
+      placeholder=""
+      type="text"
+      value={shown}
+    />
   );
 }

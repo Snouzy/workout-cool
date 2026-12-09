@@ -1,48 +1,15 @@
 "use server";
 
-import { z } from "zod";
+import { authenticatedActionClient } from "@/shared/api/safe-actions";
+import { getWorkoutSessionsForUser } from "@/features/workout-session/lib/workout-session-persistence";
 
-import { prisma } from "@/shared/lib/prisma";
-import { actionClient } from "@/shared/api/safe-actions";
-
-const getWorkoutSessionsSchema = z.object({
-  userId: z.string().optional(),
-});
-
-export const getWorkoutSessionsAction = actionClient.schema(getWorkoutSessionsSchema).action(async ({ parsedInput }) => {
+// Always the caller's own sessions: a user id taken from the input would let anyone read anyone's history.
+// Errors propagate to next-safe-action, which returns them as `serverError`.
+export const getWorkoutSessionsAction = authenticatedActionClient.action(async ({ ctx }) => {
   try {
-    const { userId } = parsedInput;
-
-    if (!userId) {
-      return { serverError: "User ID is required" };
-    }
-
-    const sessions = await prisma.workoutSession.findMany({
-      where: { userId },
-      include: {
-        exercises: {
-          include: {
-            exercise: {
-              include: {
-                attributes: {
-                  include: {
-                    attributeName: true,
-                    attributeValue: true,
-                  },
-                },
-              },
-            },
-            sets: true,
-          },
-        },
-      },
-      orderBy: {
-        startedAt: "desc",
-      },
-    });
-    return { sessions };
+    return await getWorkoutSessionsForUser(ctx.user.id);
   } catch (error) {
     console.error("Error fetching workout sessions:", error);
-    return { serverError: "Failed to fetch workout sessions" };
+    throw error;
   }
 });

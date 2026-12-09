@@ -310,7 +310,7 @@ export const ExercisesBrowser = () => {
     <>
       {/* Conversion Banner */}
 
-      <div className="min-h-screen">
+      <div>
         <div className="max-w-2xl mx-auto space-y-6">
           {/* Header */}
           {isPremium && (

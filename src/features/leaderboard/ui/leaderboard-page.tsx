@@ -7,6 +7,7 @@ import { useI18n } from "locales/client";
 
 import { useTopWorkoutUsers } from "../hooks/use-top-workout-users";
 import { LeaderboardPeriod } from "../actions/get-top-workout-users.action";
+import UserLeaderboardPosition from "./user-leaderboard-position";
 import LeaderboardSkeleton from "./leaderboard-skeleton";
 import LeaderboardItem from "./leaderboard-item";
 
@@ -36,8 +37,8 @@ export default function LeaderboardPage() {
   ];
 
   return (
-    <div className="min-h-screen">
-      <div className="container max-w-2xl mx-auto px-2 py-4 sm:px-4 sm:py-8 pb-24">
+    <div>
+      <div className="container max-w-2xl mx-auto px-2 py-4 sm:px-4 sm:py-8">
         {/* Header Section */}
         <div className="mb-8">
           <div className="text-center mb-6">
@@ -207,6 +208,7 @@ export default function LeaderboardPage() {
           </div>
         </div>
       </div>
+      <UserLeaderboardPosition />
     </div>
   );
 }

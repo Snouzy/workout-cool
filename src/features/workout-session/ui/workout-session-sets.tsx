@@ -153,10 +153,8 @@ export function WorkoutSessionSets({
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto pb-24 px-3 sm:px-6">
-      <div className="mb-6">
-        <PremiumUpsellAlert />
-      </div>
+    <div className="w-full max-w-3xl mx-auto pb-16 px-3 sm:px-6">
+      <PremiumUpsellAlert className="mb-6" />
       <ol className="relative border-l-2 ml-2 border-slate-200 dark:border-slate-700">
         {session.exercises.map((ex, idx) => {
           const allSetsCompleted = ex.sets.length > 0 && ex.sets.every((set) => set.completed);

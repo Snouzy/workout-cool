@@ -1,9 +1,19 @@
+import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 
+const subscribe = () => () => {};
+
 export function useChartTheme() {
-  const { theme, systemTheme } = useTheme();
-  const currentTheme = theme === "system" ? systemTheme : theme;
-  const isDark = currentTheme === "dark";
+  const { resolvedTheme } = useTheme();
+  // The server cannot know the theme, so the first client render must match its light output;
+  // React then re-renders with the real theme. Reading the theme straight away made the dark
+  // charts hydrate with light inline colors that were never patched up.
+  const isHydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  const isDark = isHydrated && resolvedTheme === "dark";
 
   return {
     isDark,

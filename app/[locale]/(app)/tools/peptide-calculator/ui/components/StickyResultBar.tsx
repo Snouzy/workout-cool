@@ -38,7 +38,7 @@ export function StickyResultBar({ readout, mode, labels, locale, visible, hint }
         <motion.div
           animate={{ opacity: 1, y: 0 }}
           aria-hidden="true"
-          className="fixed bottom-4 left-1/2 z-30 hidden max-w-[90vw] -translate-x-1/2 items-center gap-3.5 rounded-full bg-[#252F35] px-3.5 py-2.5 text-[13px] text-white shadow-xl sm:flex"
+          className="fixed bottom-20 left-1/2 z-sticky hidden max-w-[90vw] -translate-x-1/2 items-center gap-3.5 rounded-full bg-[#252F35] px-3.5 py-2.5 text-[13px] text-white shadow-xl sm:flex"
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
           transition={reduced ? FADE : SPRING}

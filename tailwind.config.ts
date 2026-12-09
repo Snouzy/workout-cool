@@ -27,6 +27,15 @@ const config: Config = {
       "permanent-marker": ["var(--font-permanent-marker)"],
     },
     extend: {
+      // App-level layers, lowest to highest. Use these for anything fixed, sticky or laid over
+      // the page; local stacking inside a component keeps the numeric z-0…z-20.
+      zIndex: {
+        "content-overlay": "10", // veils laid over page content; must stay under the nav
+        sticky: "30", // sticky bars inside the content
+        nav: "40", // docked bottom navigation
+        floating: "45", // floating widgets above the nav (rest timer, seasonal snow)
+        modal: "50", // dialogs, drawers, toasts (same level as the ui/ primitives)
+      },
       backgroundImage: {
         "hero-light": `
           radial-gradient(circle at 82% 60%, rgba(59, 59, 59, 0.06) 0%, rgba(59, 59, 59, 0.06) 69%, transparent 69%, transparent 100%),

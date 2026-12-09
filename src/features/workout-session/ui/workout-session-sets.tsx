@@ -153,7 +153,7 @@ export function WorkoutSessionSets({
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto pb-8 px-3 sm:px-6">
+    <div className="w-full max-w-3xl mx-auto pb-24 px-3 sm:px-6">
       <div className="mb-6">
         <PremiumUpsellAlert />
       </div>

@@ -15,7 +15,7 @@ export default function Snowfall() {
   if (isWorkoutActive) return null;
 
   return (
-    <div aria-hidden className="wc-snow pointer-events-none fixed inset-0 z-40 overflow-hidden">
+    <div aria-hidden className="wc-snow pointer-events-none fixed inset-0 z-floating overflow-hidden">
       {FLAKES.map((flake, index) => (
         <span
           className={index % 2 ? "wc-flake max-sm:hidden" : "wc-flake"}

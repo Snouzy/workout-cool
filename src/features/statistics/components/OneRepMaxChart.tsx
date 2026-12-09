@@ -96,7 +96,7 @@ export function OneRepMaxChart({
         <h3 className="text-lg font-semibold" style={{ color: colors.text }}>
           {t("statistics.estimated_1rm")}
         </h3>
-        <div className="tooltip tooltip-left z-50" data-tip={`${formula} Formula: 1RM = Weight × (1 + (Reps ÷ 30))`}>
+        <div className="tooltip tooltip-left z-[1]" data-tip={`${formula} Formula: 1RM = Weight × (1 + (Reps ÷ 30))`}>
           <button aria-label={t("statistics.1rm_formula_info")} className="rounded-full p-1 hover:bg-gray-100 transition-colors">
             <Info className="h-4 w-4" style={{ color: colors.textSecondary }} />
           </button>

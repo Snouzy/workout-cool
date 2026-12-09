@@ -475,13 +475,18 @@
 .wc-flake {
   position: absolute;
   top: -24px;
-  color: #fff;
-  text-shadow: 0 0 2px rgb(100 116 139 / 0.6);
+  /* Ice blue in light mode: white flakes vanish on the pale background and the white card. */
+  color: #7aa7d6;
   line-height: 1;
   will-change: transform;
   animation-name: wc-snowfall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
+}
+
+.dark .wc-flake {
+  color: #fff;
+  text-shadow: 0 0 2px rgb(100 116 139 / 0.6);
 }
 
 @keyframes wc-snowfall {

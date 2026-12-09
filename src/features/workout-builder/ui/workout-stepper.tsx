@@ -358,12 +358,13 @@ export function WorkoutStepper() {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto h-full">
+    <div className="flex w-full max-w-6xl flex-1 flex-col mx-auto">
       {renderTopBanner()}
 
       <StepperHeader currentStep={currentStep} onStepClick={handleStepClick} steps={steps} />
 
-      <div className="px-2 sm:px-6">{renderStepContent()}</div>
+      {/* flex-1: on a short step, the navigation buttons rest at the bottom of the card */}
+      <div className="flex-1 px-2 sm:px-6">{renderStepContent()}</div>
 
       <WorkoutBuilderFooter
         bottomBanner={renderBottomBanner()}

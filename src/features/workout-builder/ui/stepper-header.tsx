@@ -120,7 +120,7 @@ function StepperStep({
 
 export function StepperHeader({ steps, currentStep, onStepClick }: StepperHeaderProps) {
   return (
-    <div className={cn("w-full my-8 px-2 sm:px-6")}>
+    <div className="w-full my-6 px-2 sm:px-6">
       {/* Layout mobile - vertical */}
       <div className="flex flex-col space-y-6 md:hidden">
         {steps.map((step, index) => (

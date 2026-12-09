@@ -89,8 +89,8 @@ export function BottomNavigation() {
       {/* Subtle background gradient */}
       <div className="absolute inset-0 bg-gradient-to-r from-[#4F8EF7]/3 via-transparent to-[#25CB78]/3 pointer-events-none" />
 
-      <div className="relative sm:px-3 py-2">
-        <div className="flex justify-center items-center sm:gap-2 max-w-full mx-auto">
+      <div className="relative flex h-16 items-center sm:px-3">
+        <div className="flex w-full justify-center items-center sm:gap-2">
           {tabs.map((tab) => {
             const isActive = tab.isActive;
             const isPremium = tab.id === "premium";

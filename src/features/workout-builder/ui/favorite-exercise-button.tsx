@@ -19,6 +19,20 @@ interface FavoriteExerciseButtonProps {
   className?: string;
 }
 
+function readFavoriteState(exerciseId: string): boolean {
+  try {
+    const stored = localStorage.getItem(FAVORITE_EXERICSES_STORAGE_KEY);
+    if (!stored) {
+      return false;
+    }
+
+    const favorites: LocalFavoriteExercise[] = JSON.parse(stored);
+    return favorites.some((f) => f.exerciseId === exerciseId && f.status !== "deleteOnSync");
+  } catch {
+    return false;
+  }
+}
+
 export function FavoriteExerciseButton({ exerciseId, className }: FavoriteExerciseButtonProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -27,18 +41,12 @@ export function FavoriteExerciseButton({ exerciseId, className }: FavoriteExerci
   const text = isFavorite ? t("commons.remove_from_favorites") : t("commons.add_to_favorites");
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(FAVORITE_EXERICSES_STORAGE_KEY);
-      if (!stored) {
-        setIsFavorite(false);
-        return;
-      }
+    const syncLocalFavorite = () => {
+      setIsFavorite(readFavoriteState(exerciseId));
+    };
 
-      const favorites: LocalFavoriteExercise[] = JSON.parse(stored);
-      setIsFavorite(favorites.some((f) => f.exerciseId === exerciseId && f.status !== "deleteOnSync"));
-    } catch {
-      setIsFavorite(false);
-    }
+    syncLocalFavorite();
+    return favoriteExercisesLocal.subscribe(syncLocalFavorite);
   }, [exerciseId]);
 
   function handleToggleFavorite() {
@@ -56,7 +64,7 @@ export function FavoriteExerciseButton({ exerciseId, className }: FavoriteExerci
       setIsFavorite(false);
     }
     try {
-      syncFavoriteExercises();
+      void syncFavoriteExercises({ force: true });
     } catch (error) {
       console.error("Failed to favorite exercise:", error);
     } finally {

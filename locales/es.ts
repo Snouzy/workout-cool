@@ -528,6 +528,11 @@ export default {
     title: "Novedades",
     release_notes: "Notas",
     notes: {
+      note_2026_12_10: {
+        title: "❄️ ¡Nieva en Workout.cool!",
+        content:
+          "<li>Hasta el 6 de enero, la app se viste de <strong>Navidad</strong>: copos de nieve, gorro y logo festivo 🎄</li><li><strong>Comparte tu entrenamiento</strong>: al terminar una sesión, «Compartir mi éxito» crea una imagen lista para redes sociales</li><li><strong>Pesos decimales</strong>: registra 2,5 o 7,5 kg en tus series</li><li><strong>Interfaz más clara</strong>: series alineadas, temporizador de descanso fijo abajo, botones del creador siempre a mano</li><li>Nueva herramienta: la <a href='/tools/peptide-calculator' class='text-blue-500 hover:underline'>calculadora de péptidos</a></li><li><strong>Estadísticas más precisas</strong>: kg y lbs convertidos, series por tiempo contadas, clasificación semanal corregida los domingos</li>",
+      },
       note_2026_03_23: {
         title: "🚀 Patrocinadores, Anuncios y Next.js 16!",
         content:

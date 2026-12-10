@@ -6,6 +6,11 @@ export interface ReleaseNote {
 
 export const releaseNotes: ReleaseNote[] = [
   {
+    date: "2026-12-10",
+    titleKey: "release_notes.notes.note_2026_12_10.title",
+    contentKey: "release_notes.notes.note_2026_12_10.content",
+  },
+  {
     date: "2026-03-23",
     titleKey: "release_notes.notes.note_2026_03_23.title",
     contentKey: "release_notes.notes.note_2026_03_23.content",

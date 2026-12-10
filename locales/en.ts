@@ -1448,6 +1448,11 @@ export default {
     title: "What's New",
     release_notes: "Release Notes",
     notes: {
+      note_2026_12_10: {
+        title: "❄️ It's snowing on Workout.cool!",
+        content:
+          "<li>Until January 6, the app gets a <strong>Christmas look</strong>: snowflakes, Santa hat and a festive logo 🎄</li><li><strong>Share your workout</strong>: when you finish a session, “Share my success” creates an image ready for social media</li><li><strong>Decimal weights</strong>: log 2.5 or 7.5 kg in your sets</li><li><strong>Cleaner interface</strong>: aligned sets, rest timer docked at the bottom, builder buttons always within reach</li><li>New tool: the <a href='/tools/peptide-calculator' class='text-blue-500 hover:underline'>peptide calculator</a></li><li><strong>More accurate stats</strong>: kg and lbs converted, timed sets counted, weekly leaderboard fixed on Sundays</li>",
+      },
       note_2026_03_23: {
         title: "🚀 Sponsors, Ads & Next.js 16!",
         content:

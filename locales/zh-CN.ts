@@ -530,6 +530,11 @@ export default {
     title: "新功能",
     release_notes: "更新日志",
     notes: {
+      note_2026_12_10: {
+        title: "❄️ Workout.cool 下雪啦！",
+        content:
+          "<li>1 月 6 日之前，应用换上<strong>圣诞装扮</strong>：雪花、圣诞帽和节日标志 🎄</li><li><strong>分享你的训练</strong>：训练结束后，点击“分享我的成就”即可生成适合社交媒体的图片</li><li><strong>支持小数重量</strong>：组中可记录 2.5 或 7.5 公斤</li><li><strong>界面更清爽</strong>：组数对齐，休息计时器固定在底部，训练生成器按钮始终触手可及</li><li>新工具：<a href='/tools/peptide-calculator' class='text-blue-500 hover:underline'>肽计算器</a></li><li><strong>统计更准确</strong>：公斤与磅自动换算，计时组纳入统计，修复周日的每周排行榜</li>",
+      },
       note_2026_03_23: {
         title: "🚀 赞助商、广告和Next.js 16！",
         content:

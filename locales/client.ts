@@ -2,6 +2,8 @@
 
 import { createI18nClient } from "next-international/client";
 
+import en from "./en";
+
 import type { TypedLocales } from "./types";
 
 // NOTE: Also update middleware.ts to support locale
@@ -43,8 +45,8 @@ export const { useI18n, useScopedI18n, I18nProviderClient, useChangeLocale, defi
     // basePath: '/base',
     // Uncomment to use custom segment name
     // segmentName: 'locale',
-    // Uncomment to set fallback locale
-    // fallbackLocale: en,
+    // Missing keys in other locales fall back to English instead of rendering the raw key path.
+    fallbackLocale: en,
 });
 
 export type TFunction = Awaited<ReturnType<typeof useI18n>>;

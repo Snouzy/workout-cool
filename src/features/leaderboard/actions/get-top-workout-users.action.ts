@@ -7,6 +7,7 @@ import { prisma } from "@/shared/lib/prisma";
 import { actionClient } from "@/shared/api/safe-actions";
 import { TopWorkoutUser } from "@/features/leaderboard/models/types";
 import { getDateRangeForPeriod } from "@/features/leaderboard/lib/utils";
+import { getRankedWorkoutCounts } from "@/features/leaderboard/lib/ranked-workout-counts";
 
 const LIMIT_TOP_USERS = 20;
 
@@ -22,41 +23,18 @@ export const getTopWorkoutUsersAction = actionClient.schema(inputSchema).action(
   try {
     const { startDate, endDate } = getDateRangeForPeriod(period);
 
-    const whereClause = {
-      WorkoutSession: {
-        some: startDate
-          ? {
-              startedAt: {
-                gte: startDate,
-                lte: endDate,
-              },
-            }
-          : {},
-      },
-    };
+    // Rank by the count inside the period; ordering users by their all-time session count would pick the wrong top 20.
+    const ranked = await getRankedWorkoutCounts(period, LIMIT_TOP_USERS);
+    const totals = new Map(ranked.map((entry) => [entry.userId, entry.totalWorkouts]));
 
     const topUsers = await prisma.user.findMany({
-      where: whereClause,
+      where: { id: { in: ranked.map((entry) => entry.userId) } },
       select: {
         id: true,
         name: true,
         email: true,
         image: true,
         createdAt: true,
-        _count: {
-          select: {
-            WorkoutSession: startDate
-              ? {
-                  where: {
-                    startedAt: {
-                      gte: startDate,
-                      lte: endDate,
-                    },
-                  },
-                }
-              : true,
-          },
-        },
         WorkoutSession: {
           where: startDate
             ? {
@@ -76,17 +54,11 @@ export const getTopWorkoutUsersAction = actionClient.schema(inputSchema).action(
           take: 1,
         },
       },
-      orderBy: {
-        WorkoutSession: {
-          _count: "desc",
-        },
-      },
-      take: LIMIT_TOP_USERS,
     });
 
     const users: TopWorkoutUser[] = topUsers
       .map((user) => {
-        const totalWorkouts = user._count.WorkoutSession;
+        const totalWorkouts = totals.get(user.id) ?? 0;
         const lastWorkout = user.WorkoutSession[0];
         const lastWorkoutAt = lastWorkout?.endedAt || lastWorkout?.startedAt || null;
 

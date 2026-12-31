@@ -90,6 +90,46 @@ describe("syncWorkoutSessionForUser", () => {
   });
 });
 
+describe("syncWorkoutSessionSchema", () => {
+  const parseSet = (values: object) => {
+    const set = { id: "set-1", setIndex: 0, types: ["REPS", "WEIGHT"], completed: true, ...values };
+    const body = JSON.parse(JSON.stringify({ session: session({ exercises: [{ id: "exercise-1", order: 0, sets: [set as never] }] }) }));
+    const result = syncWorkoutSessionSchema.safeParse(body);
+    return result.success ? result.data.session.exercises[0].sets[0] : null;
+  };
+
+  // What the set form builds when only the second column is touched.
+  const secondColumnOnly = <T>(value: T) => {
+    const values: T[] = [];
+    values[1] = value;
+    return values;
+  };
+
+  it("accepts a set where only the second column has a value", () => {
+    expect(parseSet({ valuesInt: secondColumnOnly(60), valuesSec: secondColumnOnly(30) })).toMatchObject({
+      valuesInt: [0, 60],
+      valuesSec: [0, 30],
+    });
+  });
+
+  it("keeps pounds in the second column", () => {
+    expect(parseSet({ valuesInt: [10, 135], units: secondColumnOnly("lbs") })).toMatchObject({
+      valuesInt: [10, 135],
+      units: ["kg", "lbs"],
+    });
+  });
+
+  it("leaves a set without gaps unchanged", () => {
+    const values = { valuesInt: [0, 62.5], valuesSec: [], units: ["lbs", "kg"] };
+    expect(parseSet(values)).toMatchObject(values);
+  });
+
+  it("still rejects values of the wrong type", () => {
+    expect(parseSet({ valuesInt: ["10", 60] })).toBeNull();
+    expect(parseSet({ units: [null, "stone"] })).toBeNull();
+  });
+});
+
 describe("deleteWorkoutSessionForUser", () => {
   it("deletes only within the caller's own sessions", async () => {
     prismaMock.workoutSession.deleteMany.mockResolvedValue({ count: 1 });

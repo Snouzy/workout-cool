@@ -15,13 +15,24 @@ import { ALL_WORKOUT_SET_TYPES, WORKOUT_SET_UNITS_TUPLE } from "@/shared/constan
  * trusted.
  */
 
+// The arrays hold one entry per column. A column the user left alone is a gap, and JSON turns it into null.
+// Store it the way the rest of the app reads a missing entry: no value is 0, no unit is kg.
+const numberOrGap = z
+  .number()
+  .nullable()
+  .transform((value) => value ?? 0);
+const unitOrGap = z
+  .enum(WORKOUT_SET_UNITS_TUPLE)
+  .nullable()
+  .transform((unit) => unit ?? "kg");
+
 const workoutSetSchema = z.object({
   id: z.string(),
   setIndex: z.number(),
   types: z.array(z.enum(ALL_WORKOUT_SET_TYPES)),
-  valuesInt: z.array(z.number()).optional(),
-  valuesSec: z.array(z.number()).optional(),
-  units: z.array(z.enum(WORKOUT_SET_UNITS_TUPLE)).optional(),
+  valuesInt: z.array(numberOrGap).optional(),
+  valuesSec: z.array(numberOrGap).optional(),
+  units: z.array(unitOrGap).optional(),
   completed: z.boolean(),
 });
 
